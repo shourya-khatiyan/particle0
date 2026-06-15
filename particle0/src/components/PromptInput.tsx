@@ -87,7 +87,7 @@ const PromptInput: Component<PromptInputProps> = (props) => {
         value={promptText()}
         onInput={(e) => setPromptText(e.currentTarget.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Ask anything..."
+        placeholder="Type Here"
         rows={1}
         disabled={isActive()}
         class="

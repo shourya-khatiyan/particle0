@@ -228,7 +228,7 @@ const Overlay: Component = () => {
   return (
     <div
       ref={rootRef}
-      class="flex flex-col items-center w-full select-none p-2"
+      class="flex flex-col items-center w-full select-none p-0"
     >
       {/* Main glass card */}
       <div class="glass-card flex flex-col w-full relative">
