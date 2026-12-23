@@ -50,7 +50,7 @@ bytes = "1"
 # Logging
 log = "0.4"
 
-# OS-level window blur (Mica/Acrylic on Windows, Vibrancy on macOS)
+# Clear native window materials on startup (Mica/Acrylic/Vibrancy)
 window-vibrancy = "0.7"
 
 [target.'cfg(windows)'.dependencies]

@@ -62,6 +62,7 @@ function matchesBinding(e: KeyboardEvent, binding: string): boolean {
 const Overlay: Component = () => {
   let rootRef: HTMLDivElement | undefined;
   let resizeObserver: ResizeObserver | undefined;
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let inputTextareaRef: HTMLTextAreaElement | undefined;
 
   const [showContextPrompt, setShowContextPrompt] = createSignal(false);
@@ -143,21 +144,28 @@ const Overlay: Component = () => {
     window.addEventListener("keydown", handleGlobalKey);
 
     if (rootRef) {
-      resizeObserver = new ResizeObserver(() => {
-        if (rootRef) {
-          const h = Math.ceil(rootRef.getBoundingClientRect().height);
-          resizeOverlay(h).catch(() => {});
+      const syncWindowHeight = (height: number) => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeOverlay(Math.ceil(height)).catch(() => {});
+        }, 40);
+      };
+
+      resizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (entry) {
+          syncWindowHeight(entry.contentRect.height);
         }
       });
       resizeObserver.observe(rootRef);
-      const h = Math.ceil(rootRef.getBoundingClientRect().height);
-      resizeOverlay(h).catch(() => {});
+      syncWindowHeight(rootRef.getBoundingClientRect().height);
     }
   });
 
   onCleanup(() => {
     window.removeEventListener("keydown", handleGlobalKey);
     resizeObserver?.disconnect();
+    clearTimeout(resizeTimer);
   });
 
   const handleSubmit = async (text: string) => {

@@ -14,21 +14,19 @@ use nim_client::NimClient;
 use settings::AppSettings;
 use state::{AppState, BackendStatus};
 
-/// Applies OS-level background blur behind the transparent window.
-/// Mica (Win 11) is preferred for zero resize cost; Acrylic fallback for Win 10.
-fn apply_window_blur(window: &tauri::WebviewWindow) {
+/// Clears native window materials so only the CSS glass shell is visible.
+fn clear_native_window_effects(window: &tauri::WebviewWindow) {
     #[cfg(target_os = "windows")]
     {
-        use window_vibrancy::{apply_mica, apply_acrylic};
-        if apply_mica(window, Some(true)).is_err() {
-            let _ = apply_acrylic(window, Some((18, 18, 18, 80)));
-        }
+        use window_vibrancy::{clear_acrylic, clear_mica};
+        let _ = clear_mica(window);
+        let _ = clear_acrylic(window);
     }
 
     #[cfg(target_os = "macos")]
     {
-        use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial};
-        let _ = apply_vibrancy(window, NSVisualEffectMaterial::HudWindow, None, None);
+        use window_vibrancy::clear_vibrancy;
+        let _ = clear_vibrancy(window);
     }
 }
 
@@ -40,9 +38,9 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(Mutex::new(AppState::default()))
         .setup(|app| {
-            // Apply OS-level blur behind the transparent window
+            // CSS-only shell: strip native Mica/Acrylic/Vibrancy if present
             if let Some(window) = app.get_webview_window("main") {
-                apply_window_blur(&window);
+                clear_native_window_effects(&window);
             }
 
             // Load settings from disk (or use defaults on first run)
